@@ -70,7 +70,8 @@ export async function serverGetFeaturedProducts(limit = 3): Promise<Product[]> {
 }
 
 export async function serverGetProductByHandle(handle: string): Promise<Product | null> {
-  const products = await serverGetProducts({ handle, limit: 1 })
+  // Same 60 s as the product page: an edit in the admin (colours, price, photos) shows within a minute
+  const products = await serverGetProducts({ handle, limit: 1, revalidate: 60 })
   return products[0] || null
 }
 
