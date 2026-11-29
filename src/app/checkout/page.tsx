@@ -6,6 +6,7 @@ import Link from "next/link"
 import { FiArrowLeft, FiShoppingBag, FiTrash2, FiSend, FiCheck, FiMinus, FiPlus } from "react-icons/fi"
 import { useCart } from "@/context/CartContext"
 import { formatPrice } from "@/lib/medusa"
+import { lineFinishLabel } from "@/lib/finishes"
 
 export default function CheckoutPage() {
   const { items, itemCount, subtotal, currencyCode, cartId, removeItem, updateItem, resetCart, isLoading } = useCart()
@@ -31,7 +32,7 @@ export default function CheckoutPage() {
           email: form.email,
           phone: form.phone,
           message: [form.organization && `Institución: ${form.organization}`, form.message].filter(Boolean).join("\n"),
-          items: items.map((i) => ({ title: i.title, quantity: i.quantity, price: formatPrice(i.unit_price, currencyCode), handle: i.product_handle })),
+          items: items.map((i) => ({ title: i.title, finishes: lineFinishLabel(i.metadata) || undefined, quantity: i.quantity, price: formatPrice(i.unit_price, currencyCode), handle: i.product_handle })),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -111,6 +112,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <Link href={`/mobiliario/${item.product_handle}`} className="font-display text-xl text-ink hover:text-teal transition-colors">{item.title}</Link>
+                  {lineFinishLabel(item.metadata) && <p className="text-sm text-text-2 mt-1">{lineFinishLabel(item.metadata)}</p>}
                   <p className="text-sm text-text-3 mt-1">{formatPrice(item.unit_price, currencyCode)} c/u</p>
                   <div className="mt-3 flex items-center gap-4">
                     <div className="inline-flex items-center border border-line rounded-full">

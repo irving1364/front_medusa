@@ -22,7 +22,7 @@ export interface CartContextType {
   openCart: () => void
   closeCart: () => void
   toggleCart: () => void
-  addItem: (variantId: string, quantity?: number) => Promise<void>
+  addItem: (variantId: string, quantity?: number, metadata?: Record<string, unknown>) => Promise<void>
   updateItem: (lineItemId: string, quantity: number) => Promise<void>
   removeItem: (lineItemId: string) => Promise<void>
   clearCart: () => void
@@ -72,7 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     init()
   }, [])
 
-  const addItem = useCallback(async (variantId: string, quantity: number = 1) => {
+  const addItem = useCallback(async (variantId: string, quantity: number = 1, metadata?: Record<string, unknown>) => {
     setIsLoading(true)
     try {
       let currentCartId = cartId
@@ -82,7 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         currentCartId = cart.id
         setCartId(cart.id)
       }
-      const updatedCart = await medusaAddToCart(currentCartId, variantId, quantity)
+      const updatedCart = await medusaAddToCart(currentCartId, variantId, quantity, metadata)
       if (updatedCart) setItems(updatedCart.items || [])
       setIsOpen(true)
     } catch (error) {

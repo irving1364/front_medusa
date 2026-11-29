@@ -11,19 +11,23 @@ import ProductDatasheet from "@/components/ProductDatasheet"
 import { formatPrice } from "@/lib/medusa"
 import { useCategories } from "@/context/CategoriesContext"
 import { useCart } from "@/context/CartContext"
-import { AVAILABILITY_LABEL, type Product } from "@/types"
+import { FINISH_GROUPS, finishMetadata, photoFor, swatchStyle, type PickedFinishes } from "@/lib/finishes"
+import { AVAILABILITY_LABEL, type Finish, type FinishGroup, type Product, type ProductFinishes } from "@/types"
 
 interface ProductDetailProps {
   product: Product
   related: Product[]
+  /** Colours offered (structure / upholstery), resolved on the server; null when the product has none */
+  finishes?: ProductFinishes | null
 }
 
 /** Interactive product view. The page shell, metadata and JSON-LD are server-rendered in page.tsx. */
-export default function ProductDetail({ product, related }: ProductDetailProps) {
+export default function ProductDetail({ product, related, finishes = null }: ProductDetailProps) {
   const [activeImage, setActiveImage] = useState(0)
   const [variantId, setVariantId] = useState<string | null>(null)
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const [picked, setPicked] = useState<PickedFinishes>({})
   const { addItem, isLoading: cartLoading } = useCart()
   const { get, parentOf } = useCategories()
 
@@ -50,10 +54,21 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
 
   const handleAdd = async () => {
     if (!selected) return
-    await addItem(selected.id, qty)
+    await addItem(selected.id, qty, finishMetadata(picked))
     setAdded(true)
     setTimeout(() => setAdded(false), 2500)
   }
+
+  /** Picking a colour shows the photo tagged with it (if any); picking it again clears the choice. */
+  const pick = (group: FinishGroup, f: Finish) => {
+    const next = { ...picked }
+    if (next[group]?.id === f.id) delete next[group]
+    else next[group] = f
+    setPicked(next)
+    const photo = finishes ? photoFor(images, finishes.images, next) : null
+    if (photo !== null) setActiveImage(photo)
+  }
+  const finishGroups = finishes ? FINISH_GROUPS.filter((g) => finishes[g.value].length) : []
 
   const categoryName = category?.name || product.categories[0]?.name || product.collection?.title
   const categoryHref = category ? `/${line?.handle || "mobiliario"}?categoria=${category.handle}` : "/mobiliario"
@@ -134,8 +149,48 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
               </div>
             )}
 
+            {finishGroups.length > 0 && finishes && (
+              <div className="mt-6 flex flex-col gap-5">
+                {finishGroups.map((g) => {
+                  const current = picked[g.value]
+                  return (
+                    <div key={g.value} role="radiogroup" aria-label={g.label}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-3">{g.label}</p>
+                        <p className="text-sm text-ink" aria-live="polite">
+                          {current ? (<>{current.name}{current.code && <span className="ml-1.5 text-text-3 tnum">{current.code}</span>}</>) : <span className="text-text-3">Elija un color</span>}
+                        </p>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-2.5">
+                        {finishes[g.value].map((f) => {
+                          const on = current?.id === f.id
+                          return (
+                            <button
+                              key={f.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              aria-label={`${f.name}${f.code ? ` ${f.code}` : ""}${f.extra_cost ? ", costo adicional" : ""}`}
+                              title={`${f.name}${f.code ? ` · ${f.code}` : ""}`}
+                              onClick={() => pick(g.value, f)}
+                              className={`h-10 w-10 rounded-full border border-black/10 transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${on ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : "hover:ring-1 hover:ring-line-2 hover:ring-offset-2 hover:ring-offset-paper"}`}
+                              style={swatchStyle(f)}
+                            />
+                          )
+                        })}
+                      </div>
+                      {current && (current.description || current.extra_cost) && (
+                        <p className="mt-2 text-xs text-text-3">{[current.description, current.extra_cost ? "Costo adicional" : null].filter(Boolean).join(" · ")}</p>
+                      )}
+                    </div>
+                  )
+                })}
+                <p className="text-[11px] text-text-3">Colores de referencia: el tono puede variar según la pantalla. Si prefiere, defina los colores con su asesor al cotizar.</p>
+              </div>
+            )}
+
             {product.leadTime && (
-              <div className={`mt-6 flex items-start gap-3 ${product.variants.length > 1 ? "border-t border-line pt-5" : ""}`}>
+              <div className={`mt-6 flex items-start gap-3 ${product.variants.length > 1 || finishGroups.length ? "border-t border-line pt-5" : ""}`}>
                 <FiClock className="mt-1 w-5 h-5 shrink-0 text-text-2" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-3">Tiempo estimado de fabricación</p>

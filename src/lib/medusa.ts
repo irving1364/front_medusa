@@ -1,5 +1,6 @@
 import Medusa from "@medusajs/js-sdk"
 import type { Product, Collection } from "@/types"
+import { readFinishConfig } from "@/lib/finishes"
 
 const BACKEND_URL = (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000").trim()
 const PUBLISHABLE_API_KEY = (process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_API_KEY || "").trim()
@@ -77,6 +78,8 @@ export interface MedusaLineItem {
   product_id: string
   variant_id: string
   product_handle: string
+  /** Colours chosen on the product page ({ finishes, finish_label }) */
+  metadata?: Record<string, unknown> | null
 }
 
 // Fields requested for every product query. `*` adds a relation, `+` adds a field.
@@ -168,6 +171,7 @@ export function mapMedusaProduct(product: MedusaProduct): Product {
     badge: toText(meta.badge),
     datasheetUrl: toText(meta.datasheet_url),
     datasheetName: toText(meta.datasheet_name),
+    finishConfig: readFinishConfig(meta.finishes),
     seoTitle: toText(meta.seo_title),
     seoDescription: toText(meta.seo_description),
     createdAt: product.created_at,
@@ -291,10 +295,11 @@ export async function retrieveCart(cartId: string): Promise<MedusaCart | null> {
   }
 }
 
-export async function addToCart(cartId: string, variantId: string, quantity: number = 1): Promise<MedusaCart | null> {
+export async function addToCart(cartId: string, variantId: string, quantity: number = 1, metadata?: Record<string, unknown>): Promise<MedusaCart | null> {
   const client = getMedusaClient()
   try {
-    const response = await client.store.cart.createLineItem(cartId, { variant_id: variantId, quantity })
+    // Medusa merges the line with an existing one only when the metadata is equal: same product in two colours = two lines
+    const response = await client.store.cart.createLineItem(cartId, { variant_id: variantId, quantity, ...(metadata ? { metadata } : {}) })
     return response.cart as unknown as MedusaCart
   } catch (error) {
     console.error("Error adding to cart:", error)

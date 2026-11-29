@@ -13,7 +13,7 @@ const STORE_PHONE = "+507 6662-2199"
 const COUNTRY_CODE = "pa"
 const PAYMENT_PROVIDER = "pp_system_default"
 
-interface CheckoutItem { title: string; quantity: number; price: string; handle?: string }
+interface CheckoutItem { title: string; quantity: number; price: string; handle?: string; /** "Estructura: … · Tapiz: …" */ finishes?: string }
 
 interface CheckoutBody {
   cartId: string
@@ -115,7 +115,7 @@ const escapeHtml = (s: string) =>
 
 function buildItemsList(items?: CheckoutItem[]): string {
   if (!items || items.length === 0) return "<li>Artículos en la lista</li>"
-  return items.map((i) => `<li>${escapeHtml(i.title)} × ${i.quantity} — ${escapeHtml(i.price)}</li>`).join("")
+  return items.map((i) => `<li>${escapeHtml(i.title)} × ${i.quantity} — ${escapeHtml(i.price)}${i.finishes ? `<br><span style="color:#6b7280;font-size:13px">${escapeHtml(i.finishes)}</span>` : ""}</li>`).join("")
 }
 
 function getDateStr(): string {

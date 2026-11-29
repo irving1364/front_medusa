@@ -5,6 +5,7 @@ import Link from "next/link"
 import { FiX, FiTrash2, FiShoppingBag, FiArrowRight, FiMinus, FiPlus } from "react-icons/fi"
 import { useCart } from "@/context/CartContext"
 import { formatPrice } from "@/lib/medusa"
+import { lineFinishLabel } from "@/lib/finishes"
 
 export default function CartDrawer() {
   const { items, itemCount, subtotal, currencyCode, isOpen, closeCart, removeItem, updateItem, isLoading } = useCart()
@@ -63,6 +64,7 @@ export default function CartDrawer() {
                       <Link href={`/mobiliario/${item.product_handle}`} onClick={closeCart} className="text-sm font-medium text-ink hover:text-teal transition-colors line-clamp-2">
                         {item.title}
                       </Link>
+                      {lineFinishLabel(item.metadata) && <p className="text-xs text-text-2 mt-1">{lineFinishLabel(item.metadata)}</p>}
                       <p className="text-xs text-text-3 mt-1">{formatPrice(item.unit_price, currencyCode)}</p>
                       <div className="flex items-center gap-3 mt-3">
                         <div className="inline-flex items-center border border-line rounded-full">

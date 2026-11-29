@@ -1,7 +1,7 @@
 import "server-only"
 import { mapMedusaProduct, PRODUCT_FIELDS, type MedusaProduct, type MedusaRegion } from "@/lib/medusa"
 import { toNode, type CategoryNode } from "@/lib/categories"
-import type { Product } from "@/types"
+import type { Finish, Product } from "@/types"
 
 /**
  * Server-side Medusa Store API access for SSR and metadata (SEO): product pages,
@@ -80,6 +80,12 @@ export async function serverGetProductPreview(handle: string, token: string | un
   if (!token || !secret || token !== secret) return null
   const data = await storeGet<{ product: MedusaProduct }>(`/product-preview/${encodeURIComponent(handle)}`, { preview: token }, 0)
   return data?.product ? mapMedusaProduct(data.product) : null
+}
+
+/** Active colours of the palette ("Colores y acabados" in the admin). Same refresh as the product page. */
+export async function serverGetFinishes(): Promise<Finish[]> {
+  const data = await storeGet<{ finishes: Finish[] }>("/finishes", {}, 60)
+  return data?.finishes || []
 }
 
 /** Where an old product URL now lives (set when the handle of a published product is changed in the admin). */

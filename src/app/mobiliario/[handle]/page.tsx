@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import ProductDetail from "@/components/ProductDetail"
-import { serverGetProductByHandle, serverGetProductPreview, serverGetProductRedirect, serverGetProducts, serverGetCategoryTree, SITE_URL } from "@/lib/medusa-server"
+import { serverGetProductByHandle, serverGetProductPreview, serverGetProductRedirect, serverGetProducts, serverGetCategoryTree, serverGetFinishes, SITE_URL } from "@/lib/medusa-server"
+import { resolveFinishes } from "@/lib/finishes"
 import { AVAILABILITY_LABEL } from "@/types"
 import { flatten } from "@/lib/categories"
 import { ogImage } from "@/lib/og-image"
@@ -49,7 +50,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
 
 export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { handle } = await params
-  const [{ product, preview }, tree] = await Promise.all([load(params, searchParams), serverGetCategoryTree()])
+  const [{ product, preview }, tree, palette] = await Promise.all([load(params, searchParams), serverGetCategoryTree(), serverGetFinishes()])
   if (!product) {
     // The admin may have renamed the URL of a published product: follow the stored redirect
     const target = await serverGetProductRedirect(handle)
@@ -122,7 +123,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           </div>
         </div>
       )}
-      <ProductDetail product={product} related={related} />
+      <ProductDetail product={product} related={related} finishes={resolveFinishes(product.finishConfig, palette)} />
       {/* Crawlable fallback link in case the client bundle fails */}
       <noscript><p className="container-custom py-6 text-sm"><Link href="/mobiliario">Volver al mobiliario</Link></p></noscript>
     </>
