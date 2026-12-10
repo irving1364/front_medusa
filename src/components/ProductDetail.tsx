@@ -193,7 +193,7 @@ export default function ProductDetail({ product, related, finishes = null }: Pro
               <div className={`mt-6 flex items-start gap-3 ${product.variants.length > 1 || finishGroups.length ? "border-t border-line pt-5" : ""}`}>
                 <FiClock className="mt-1 w-5 h-5 shrink-0 text-text-2" aria-hidden="true" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-3">Tiempo estimado de fabricación</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-3">Plazo estimado de fabricación</p>
                   <p className="mt-1 text-lg text-ink">{product.leadTime}</p>
                 </div>
               </div>
