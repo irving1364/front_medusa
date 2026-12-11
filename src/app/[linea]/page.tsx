@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ogImage } from "@/lib/og-image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { FiArrowLeft } from "react-icons/fi"
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description,
     alternates: { canonical: `/${line.handle}` },
-    openGraph: { title: `${title} | KARVEN Medical`, description, type: "website", url: `/${line.handle}`, images: [{ url: line.image, alt: line.name }] },
+    openGraph: { title: `${title} | KARVEN Medical`, description, type: "website", url: `/${line.handle}`, images: [await ogImage(line.image, line.name)] },
   }
 }
 

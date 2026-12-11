@@ -1,5 +1,4 @@
 import { getMedusaClient } from "@/lib/medusa"
-import { unsplash } from "@/lib/catalog"
 
 /** Prefix of a category code ("MED-01" -> "MED"); the three product lines. */
 export type LineCode = "MED" | "VET" | "TEC"
@@ -32,10 +31,11 @@ interface MedusaCategory {
   category_children?: MedusaCategory[]
 }
 
-const FALLBACK_IMAGE: Record<LineCode, string> = {
-  MED: unsplash("1519494080410-f9aa76cb4283"),
-  VET: unsplash("1666214280557-f1b5022eb634"),
-  TEC: unsplash("1581594549595-35f6edc7b762"),
+/** Photos of each line's care environment (client images, 1600×1200), used on the home cards and line previews. */
+const LINE_IMAGE: Record<LineCode, string> = {
+  MED: "/images/lineas/mobiliario-medico.webp",
+  VET: "/images/lineas/mobiliario-veterinario.webp",
+  TEC: "/images/lineas/mobiliario-tecnico.webp",
 }
 
 function lineOf(code: string): LineCode {
@@ -60,7 +60,8 @@ export function toNode(c: MedusaCategory, parentHandle: string | null): Category
     line,
     description: c.description || "",
     items: typeof meta.items === "string" ? meta.items : "",
-    image: typeof meta.image === "string" ? meta.image : FALLBACK_IMAGE[line],
+    // The three lines always use the client's environment photos; subcategories may still carry their own image.
+    image: !parentHandle ? LINE_IMAGE[line] : typeof meta.image === "string" ? meta.image : LINE_IMAGE[line],
     parentHandle,
     children,
   }
