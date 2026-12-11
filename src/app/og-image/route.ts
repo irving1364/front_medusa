@@ -1,37 +1,8 @@
-import sharp from "sharp"
+import { renderOgImage } from "@/lib/og-render"
 
 export const runtime = "nodejs"
 
-/** Hosts whose images may be turned into link previews (never an arbitrary URL). */
-const ALLOWED = [/\.up\.railway\.app$/, /^(www\.)?karvenmedical\.com$/, /\.vercel\.app$/, ...(process.env.NODE_ENV === "production" ? [] : [/^localhost$/])]
-const OG_WIDTH = 1200
-const OG_HEIGHT = 630
-
-/**
- * GET /og-image?src=<image url> — link preview image: 1200×630 JPEG on white, the whole product visible.
- * WhatsApp skips the preview when og:image is too heavy (old product photos are 1–1.5 MB PNGs);
- * this keeps it under ~100 KB whatever was uploaded. The source URL carries an upload timestamp,
- * so the result is cached for good.
- */
+/** GET /og-image?src=<image url> — kept for links already shared; new pages point at /og/<key>.jpg. */
 export async function GET(req: Request) {
-  const src = new URL(req.url).searchParams.get("src") || ""
-  let url: URL
-  try { url = new URL(src) } catch { return new Response("Bad src", { status: 400 }) }
-  if (!/^https?:$/.test(url.protocol) || !ALLOWED.some((r) => r.test(url.hostname))) return new Response("Host not allowed", { status: 400 })
-
-  const res = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null)
-  if (!res?.ok) return new Response("Image not found", { status: 404 })
-  try {
-    const jpeg = await sharp(Buffer.from(await res.arrayBuffer()), { limitInputPixels: 60_000_000 })
-      .rotate()
-      .resize(OG_WIDTH, OG_HEIGHT, { fit: "contain", background: "#ffffff" })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: 82, mozjpeg: true })
-      .toBuffer()
-    return new Response(new Uint8Array(jpeg), {
-      headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable" },
-    })
-  } catch {
-    return new Response("Unreadable image", { status: 422 })
-  }
+  return renderOgImage(new URL(req.url).searchParams.get("src") || "")
 }
