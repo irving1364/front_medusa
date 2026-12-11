@@ -335,5 +335,6 @@ export function formatPrice(amount: number, currencyCode: string = "PAB"): strin
   const symbols: Record<string, string> = { USD: "$", PAB: "B/.", MXN: "MX$", EUR: "€" }
   const code = currencyCode.toUpperCase()
   const sym = symbols[code] || "$"
-  return `${sym} ${amount.toLocaleString("es-PA", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+  // "B/.1,390": no space after the symbol, as the client writes it
+  return `${sym}${amount.toLocaleString("es-PA", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 }

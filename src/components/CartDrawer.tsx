@@ -91,7 +91,7 @@ export default function CartDrawer() {
                 <span className="text-sm text-text-2">Subtotal estimado</span>
                 <span className="font-display text-2xl text-ink">{formatPrice(subtotal, currencyCode)}</span>
               </div>
-              <p className="text-[11px] text-text-3">Precios de referencia. La cotización formal incluye entrega e instalación.</p>
+              <p className="text-[11px] text-text-3">Precios con ITBMS incluido. La cotización formal incluye entrega e instalación.</p>
               <Link href="/checkout" onClick={closeCart} className="btn btn-teal w-full">
                 Solicitar cotización <FiArrowRight className="w-4 h-4" />
               </Link>

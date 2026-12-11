@@ -123,7 +123,7 @@ export default function ProductDetail({ product, related, finishes = null }: Pro
                   {product.priceFrom && selected?.id === product.variants[0]?.id && <span className="text-xl text-text-3 font-normal mr-1">Desde</span>}
                   {formatPrice(selected?.price ?? product.price, product.currencyCode)}
                 </span>
-                <span className="text-xs text-text-3">{product.taxIncluded ? "ITBMS incluido" : "precio de referencia · ITBMS no incluido"}</span>
+                <span className="text-xs text-text-3">ITBMS incluido</span>
               </div>
             ) : (
               <div className="mt-8 flex flex-wrap items-center gap-2">
