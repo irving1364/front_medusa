@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { leadTimeParts } from "@/lib/lead-time"
 import Image from "next/image"
 import { FiCheck, FiDownload, FiEdit3, FiX } from "react-icons/fi"
 import { BACKEND, PUBLISHABLE_KEY, dateLong, money, type PortalQuote } from "@/lib/quote-portal"
@@ -85,7 +86,7 @@ export default function QuotePortal({ token, initial }: { token: string; initial
 
         <div className={`mt-8 grid gap-4 sm:grid-cols-2 ${quote.lead_time ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {[["Fecha", dateLong(quote.issue_date)], ["Válida hasta", dateLong(quote.valid_until)], ...(quote.lead_time ? [[quote.lead_time_label, quote.lead_time]] : []), ["Total (ITBMS incl.)", money(quote.totals.total)]].map(([k, v]) => (
-            <div key={k} className="card p-5"><p className="mono text-[10px] uppercase tracking-[0.14em] text-text-3">{k}</p><p className="mt-1.5 text-lg text-ink font-medium">{v}</p></div>
+            <div key={k} className="card p-5"><p className="mono text-[10px] uppercase tracking-[0.14em] text-text-3">{k}</p>{k === quote.lead_time_label && leadTimeParts(v) ? <><p className="mt-1.5 text-lg text-ink font-medium">{leadTimeParts(v)?.main}</p><p className="text-xs text-text-2">{leadTimeParts(v)?.note}</p></> : <p className="mt-1.5 text-lg text-ink font-medium">{v}</p>}</div>
           ))}
         </div>
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { leadTimeParts } from "@/lib/lead-time"
 import Image from "next/image"
 import Link from "next/link"
 import { FiArrowLeft, FiClock, FiCheck, FiMinus, FiPlus, FiShoppingBag, FiArrowUpRight } from "react-icons/fi"
@@ -194,7 +195,8 @@ export default function ProductDetail({ product, related, finishes = null }: Pro
                 <FiClock className="mt-1 w-5 h-5 shrink-0 text-text-2" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-3">Plazo estimado de fabricación</p>
-                  <p className="mt-1 text-lg text-ink">{product.leadTime}</p>
+                  <p className="mt-1 text-lg text-ink">{leadTimeParts(product.leadTime)?.main}</p>
+                  <p className="text-sm text-text-2">{leadTimeParts(product.leadTime)?.note}</p>
                 </div>
               </div>
             )}
