@@ -1,6 +1,6 @@
 import "server-only"
 import { mapMedusaProduct, PRODUCT_FIELDS, type MedusaProduct, type MedusaRegion } from "@/lib/medusa"
-import { toNode, type CategoryNode } from "@/lib/categories"
+import { SITE_COMPANY, isSiteLine, toNode, type CategoryNode } from "@/lib/categories"
 import type { Finish, Product } from "@/types"
 
 /**
@@ -12,13 +12,8 @@ const BACKEND = (process.env.MEDUSA_BACKEND_URL || process.env.NEXT_PUBLIC_MEDUS
 const KEY = (process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_API_KEY || "").trim()
 const REVALIDATE = 300
 
-/**
- * Company this storefront belongs to (code in the admin's "Empresas"). Categories, colours and projects are
- * filtered by it; products, carts and orders already follow the publishable key's sales channel.
- */
-export const SITE_COMPANY = (process.env.COMPANY_CODE || "karven").trim().toLowerCase()
-/** Companies of a category line (metadata.companies). Missing = KARVEN, the only web before companies were split. */
-const lineCompanies = (meta: Record<string, unknown> | null) => (Array.isArray(meta?.companies) && meta.companies.length ? meta.companies.map(String) : ["karven"])
+/** Company of this storefront: categories, colours and projects are filtered by it; products, carts and orders follow the publishable key's sales channel. */
+export { SITE_COMPANY }
 
 async function storeGet<T>(path: string, params: Record<string, string | number | undefined> = {}, revalidate = REVALIDATE): Promise<T | null> {
   const qs = Object.entries(params).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join("&")
@@ -122,7 +117,7 @@ export async function serverGetCategoryTree(): Promise<CategoryNode[]> {
     fields: "id,name,handle,description,rank,parent_category_id,metadata,*category_children",
   })
   return (data?.product_categories || [])
-    .filter((c) => !c.parent_category_id && lineCompanies(c.metadata).includes(SITE_COMPANY))
+    .filter((c) => !c.parent_category_id && isSiteLine(c.metadata))
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
     .map((c) => toNode(c, null))
 }

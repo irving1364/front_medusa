@@ -1,5 +1,15 @@
 import { getMedusaClient } from "@/lib/medusa"
 
+/**
+ * Company this storefront belongs to (code in the admin's "Empresas"). Lines are shown only when marked
+ * for it (metadata.companies; missing = KARVEN, the only web before companies were split). Read on the
+ * server and in the browser, so it comes from NEXT_PUBLIC_COMPANY_CODE with a per-site default.
+ */
+export const SITE_COMPANY = (process.env.NEXT_PUBLIC_COMPANY_CODE || process.env.COMPANY_CODE || "karven").trim().toLowerCase()
+/** True when a category line (by its metadata) belongs to this site's company. */
+export const isSiteLine = (meta: Record<string, unknown> | null | undefined) =>
+  (Array.isArray(meta?.companies) && meta.companies.length ? meta.companies.map(String) : ["karven"]).includes(SITE_COMPANY)
+
 /** Prefix of a category code ("MED-01" -> "MED"); the three product lines. */
 export type LineCode = "MED" | "VET" | "TEC"
 
@@ -80,7 +90,7 @@ export async function fetchCategoryTree(): Promise<CategoryNode[]> {
     fields: "id,name,handle,description,rank,parent_category_id,metadata,*category_children",
   } as unknown as Parameters<typeof client.store.category.list>[0])
   const roots = ((res.product_categories || []) as unknown as MedusaCategory[])
-    .filter((c) => !c.parent_category_id)
+    .filter((c) => !c.parent_category_id && isSiteLine(c.metadata))
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
   return roots.map((c) => toNode(c, null))
 }
